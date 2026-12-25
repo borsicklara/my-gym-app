@@ -4,12 +4,8 @@
 # cheap to re-tag. docker-publish.yml runs the same check before it pushes release images.
 name: Release check
 
+# my-gym-app: automatic triggers removed, start by hand from the Actions tab.
 on:
-  push:
-    tags: ['v*']
-    # Changes to the check itself, tried out on a CI branch (prints the table, checks nothing).
-    branches: ['ci-*']
-    paths: ['.github/workflows/release-check.yml', 'scripts/ci/release-check.mjs']
   workflow_dispatch:
     inputs:
       tag:

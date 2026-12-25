@@ -1,3 +1,9 @@
+> [!NOTE]
+> **my-gym-app** is a personal, modified version of [openGym](https://github.com/DuarteSantos8/openGym)
+> 1.4.7 by Duarte Santos, started on 25 December 2026. It is not the official app. The code stays under the
+> [AGPL-3.0](LICENSE); the exercise animations have their own licence, see [NOTICE.md](NOTICE.md).
+> Everything below is openGym's own README.
+
 <div align="center">
 
 <p>

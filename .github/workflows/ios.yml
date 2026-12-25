@@ -4,16 +4,8 @@
 # App Store build gets its animations on the release machine (docs/APP_STORES.md).
 name: iOS
 
+# my-gym-app: automatic triggers removed, start by hand from the Actions tab.
 on:
-  # Pull requests: when they touch the iOS shell or what goes into it, or when someone puts the
-  # `ios` label on one (a change elsewhere that might still matter on the phone).
-  pull_request:
-    types: [opened, synchronize, reopened, labeled]
-  push:
-    branches: [main, stores, watch]
-    paths:
-      - 'frontend/**'
-      - '.github/workflows/ios.yml'
   workflow_dispatch:
     inputs:
       watch_only:

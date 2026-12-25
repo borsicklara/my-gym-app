@@ -11,16 +11,9 @@
 # A red run here is a list of real problems, not a broken build: nothing waits on it.
 name: Weekly audit
 
+# my-gym-app: automatic triggers removed, start by hand from the Actions tab.
 on:
-  schedule:
-    - cron: '23 4 * * 1'   # Mondays 04:23 UTC
   workflow_dispatch:
-  # A change to the audit itself is tried out before it waits a week for its first run.
-  pull_request:
-    paths: ['.github/workflows/audit.yml', 'scripts/ci/deps-audit.mjs']
-  push:
-    branches: ['ci-*']
-    paths: ['.github/workflows/audit.yml', 'scripts/ci/deps-audit.mjs']
 
 permissions:
   contents: read

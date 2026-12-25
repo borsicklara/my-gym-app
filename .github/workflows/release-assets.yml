@@ -4,9 +4,8 @@
 # The same check runs on the draft from scripts/android/upload-release.sh; this is the net under it.
 name: Release files
 
+# my-gym-app: automatic triggers removed, start by hand from the Actions tab.
 on:
-  release:
-    types: [published, edited]
   workflow_dispatch:
     inputs:
       tag:

@@ -12,10 +12,9 @@
 # job summary through scripts/ci/test-report.mjs and keeps them as the `test-stats` artifact.
 name: Tests
 
+# my-gym-app: runs on pull requests or by hand, not on every push.
 on:
   pull_request:
-  push:
-    branches: [main, stores, watch, 'ci-*']
   workflow_dispatch:
 
 permissions:

@@ -2,9 +2,10 @@ name: opengym
 
 services:
   # Passkey auth + per-user data (Node, no framework).
-  # image: prebuilt (docker compose pull). build: from source (docker compose up --build).
+  # This is a modified copy, so it is always built from source: docker compose up -d --build
   api:
-    image: ghcr.io/duartesantos8/opengym-api:latest
+    image: my-gym-app-api:local   # built from this folder, never the original app's image
+    pull_policy: build
     # Default target: no AI runtime, no AI dependency — the image every instance has always had.
     # To opt into the AI Coach, build the other target instead:
     #     API_TARGET=coach docker compose up --build api
@@ -35,7 +36,8 @@ services:
   # Builds the React frontend (multi-stage) and serves it, proxying /api → api
   # and the exercise animations, which are part of the image. Single origin for passkeys.
   web:
-    image: ghcr.io/duartesantos8/opengym-web:latest
+    image: my-gym-app-web:local   # built from this folder, never the original app's image
+    pull_policy: build
     build:
       context: .
       dockerfile: web/Dockerfile
@@ -83,7 +85,8 @@ services:
   # each request's own token. docs/MCP_REMOTE.md.
   mcp:
     profiles: [mcp]
-    image: ghcr.io/duartesantos8/opengym-mcp:latest
+    image: my-gym-app-mcp:local   # built from this folder, never the original app's image
+    pull_policy: build
     build:
       context: .
       dockerfile: mcp/Dockerfile

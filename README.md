@@ -14,6 +14,9 @@
 > Photos are sent only when you press the button for it, and the server does not keep them. The image models can be changed with
 > `COACH_IMAGE_MODEL_OPENAI` and `COACH_IMAGE_MODEL_GEMINI` in `.env`. The new screens are in English only.
 >
+> To run this version: `docker compose up -d --build`. Do not use the ready-made openGym images from the guides, they
+> are the original app without these additions.
+>
 > Everything below is openGym's own README.
 
 <div align="center">

@@ -36,6 +36,12 @@ export const anthropicSpec = {
     // Web research: Anthropic's web search server tool, a few searches at most per answer.
     ...(web ? { tools: [{ type: webSearchToolFor(model), name: 'web_search', max_uses: 3 }] } : {})
   }),
+  withImages: (body, images) => ({
+    ...body,
+    messages: body.messages.map(m => ({
+      ...m, content: [...images.map(i => ({ type: 'image', source: { type: 'base64', media_type: i.mime, data: i.data } })), { type: 'text', text: m.content }]
+    }))
+  }),
   errorMessage: data => data && data.error && data.error.message,
   readText: data => {
     if (data.stop_reason === 'pause_turn') return { error: 'the web search took too long to finish; ask again' };

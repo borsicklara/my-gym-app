@@ -143,6 +143,19 @@ function instanceUsedToday() {
   return daily?.date === todayISO() ? daily.count : 0;
 }
 
+/**
+ * The same limits for work that is not a queued job (photos.js): refuses with a CoachError when the
+ * day is spent, else counts one. No privilege check: only HTTPS providers run there.
+ */
+export function reserveSpend(uid) {
+  const caps = cfgStore.load().caps || {};
+  const { used, limit } = capState(uid);
+  if (limit > 0 && used >= limit) throw new CoachError('cap', 'daily limit reached');
+  if (caps.instanceDaily > 0 && instanceUsedToday() >= caps.instanceDaily) throw new CoachError('cap', 'this instance has reached its daily limit');
+  bumpDaily(uid);
+  bumpInstanceDaily();
+}
+
 /* ---------- status ---------- */
 
 /** What the client polls. Expiry is enforced lazily here rather than on a timer. */

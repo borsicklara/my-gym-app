@@ -70,6 +70,7 @@ import { WrappedLayer } from './components/WrappedEntry.jsx'
 import { openDeviceLinkRedeem } from './components/Passkeys.jsx'
 import { useAnimPacksBoot, useAnimOffer } from './components/Animations.jsx'
 import { useNfcTagLinks } from './components/Nfc.jsx'
+import { useExerciseBlocks } from './components/ExtrasCard.jsx'
 import { useRoutineLinks } from './components/RoutineShare.jsx'
 import Login from './views/Login.jsx'
 import MobileOnboarding from './views/MobileOnboarding.jsx'
@@ -91,6 +92,9 @@ const lazyView = load => lazyViewOf(load, views)
 const Admin = lazyView(() => import('./views/Admin.jsx'))
 const CoachChat = lazyView(() => import('./views/CoachChat.jsx'))
 const Connect = lazyView(() => import('./views/Connect.jsx'))
+const FutureMe = lazyView(() => import('./views/FutureMe.jsx'))
+const ScanMachine = lazyView(() => import('./views/ScanMachine.jsx'))
+const TrainingBlocks = lazyView(() => import('./views/TrainingBlocks.jsx'))
 const Measurements = lazyView(() => import('./views/Measurements.jsx'))
 const CoachIntake = lazyView(() => import('./views/CoachIntake.jsx'))
 const CoachSetup = lazyView(() => import('./views/CoachSetup.jsx'))
@@ -386,6 +390,8 @@ function Shell() {
   useAnimOffer(setupDone && !inWorkout)
   // A tapped NFC sticker (components/Nfc.jsx): one that opened the app waits for the setup.
   useNfcTagLinks(setupDone)
+  // A training block that has reached its next weeks (components/ExtrasCard.jsx): new exercises in.
+  useExerciseBlocks(setupDone && ready)
   // A friend's routine link (components/RoutineShare.jsx): the same wait for the setup.
   useRoutineLinks(setupDone)
   useTourOffer(setupDone, loadTour)
@@ -409,6 +415,9 @@ function Shell() {
       <Route path="/plan/r/:id" element={<RoutineEdit />} />
       <Route path="/plan/programmes" element={<Programmes />} />
       <Route path="/plan/prog/:id" element={<ProgrammeEdit />} />
+      <Route path="/plan/blocks" element={<TrainingBlocks />} />
+      <Route path="/future-me" element={<FutureMe />} />
+      <Route path="/scan-machine" element={<ScanMachine />} />
       <Route path="/workout" element={<Workout />} />
       <Route path="/stats" element={<Stats />} />
       <Route path="/history" element={<History />} />

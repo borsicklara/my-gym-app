@@ -2,6 +2,18 @@
 > **my-gym-app** is a personal, modified version of [openGym](https://github.com/DuarteSantos8/openGym)
 > 1.4.7 by Duarte Santos, started on 25 December 2026. It is not the official app. The code stays under the
 > [AGPL-3.0](LICENSE); the exercise animations have their own licence, see [NOTICE.md](NOTICE.md).
+>
+> What this version adds:
+> - **Future me** (Home): how much fat and muscle could change in 3, 6 and 12 months, and how long a target
+>   weight takes. With an OpenAI or Google Gemini key in the admin's AI Coach card, also a picture on your own photo.
+> - **Scan a machine** (Home): a photo of gym equipment, or its name typed in, becomes a workout.
+>   The photo needs the AI Coach set up with a model that can look at pictures.
+> - **Training block** (Plan menu): your routines over 8 to 16 weeks, the weight climbing by each exercise's
+>   progression and new exercises every few weeks. Needs no AI.
+>
+> Photos are sent only when you press the button for it, and the server does not keep them. The image models can be changed with
+> `COACH_IMAGE_MODEL_OPENAI` and `COACH_IMAGE_MODEL_GEMINI` in `.env`. The new screens are in English only.
+>
 > Everything below is openGym's own README.
 
 <div align="center">

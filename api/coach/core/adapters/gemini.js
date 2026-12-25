@@ -85,6 +85,10 @@ export const geminiSpec = {
       }
     };
   },
+  withImages: (body, images) => ({
+    ...body,
+    contents: body.contents.map(c => ({ ...c, parts: [...images.map(i => ({ inlineData: { mimeType: i.mime, data: i.data } })), ...c.parts] }))
+  }),
   errorMessage: data => data && data.error && data.error.message,
   readText: data => {
     const cand = (data.candidates || [])[0];

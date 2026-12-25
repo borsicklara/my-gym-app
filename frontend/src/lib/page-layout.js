@@ -24,6 +24,7 @@ export const PAGES = {
     { id: 'recap', label: 'Your week' },
     { id: 'recovery', label: 'Recovery tips', needs: 'health' },
     { id: 'deload', label: 'Deload week' },
+    { id: 'extras', label: 'Photo tools and training block' },
     { id: 'challenges', label: 'Challenges' },
     { id: 'checkin', label: 'Check in', needs: 'checkin' },
     // Settings → Look & Home has had a switch for this card since v1.3: it stays the one truth.

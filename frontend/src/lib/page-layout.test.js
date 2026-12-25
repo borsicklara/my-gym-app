@@ -88,7 +88,7 @@ describe('placeCard (a drag in the Customize sheet)', () => {
   it('puts a card after the one it was dropped on going down, before it going up', () => {
     const s = {}
     expect(placeCard(s, 'home', 'recap', 'challenges')).toBe(true)
-    expect(orderedCards(s, 'home').map(c => c.id).slice(0, 4)).toEqual(['recovery', 'deload', 'challenges', 'recap'])
+    expect(orderedCards(s, 'home').map(c => c.id).slice(0, 5)).toEqual(['recovery', 'deload', 'extras', 'challenges', 'recap'])
     expect(placeCard(s, 'home', 'streak', 'recovery')).toBe(true)
     expect(orderedCards(s, 'home').map(c => c.id)[0]).toBe('streak')
     expect(placeCard(s, 'home', 'streak', 'streak')).toBe(false)

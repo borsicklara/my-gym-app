@@ -33,6 +33,12 @@ export function chatCompletionsSpec(id, { maxTokensField = 'max_completion_token
         : { type: 'json_object' },
       [typeof maxTokensField === 'function' ? maxTokensField({ model, base }) : maxTokensField]: maxTokens
     }),
+    withImages: (body, images) => ({
+      ...body,
+      messages: body.messages.map(m => (m.role !== 'user' ? m : {
+        ...m, content: [{ type: 'text', text: m.content }, ...images.map(i => ({ type: 'image_url', image_url: { url: `data:${i.mime};base64,${i.data}` } }))]
+      }))
+    }),
     // The 400 that says the schema is not strict enough gets a strict-schema copy of the same
     // request once (see strictSchema below); a server that rejects even that, or rejects
     // schema/JSON mode outright, still gets the plain-JSON fallbacks below.

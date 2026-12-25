@@ -8,6 +8,7 @@ import { candidatesFor, discoverLocal } from './core/local-discovery.js';
 import * as cfgStore from './config.js';
 import * as jobs from './jobs.js';
 import { computeCohort } from './cohort.js';
+import * as photos from './photos.js';
 import { adapterFor } from './adapters/index.js';
 import * as chatgptPlan from './chatgpt-plan.js';
 import { disconnectSession, PROVIDER as CHATGPT } from './adapters/chatgpt.js';
@@ -43,6 +44,7 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
     return user;
   };
   const failEnqueue = (res, e) => {
+    if (e instanceof photos.PhotoError) return json(res, e.status, { error: e.message, code: e.code });
     if (e instanceof jobs.CoachError) return json(res, HTTP_FOR[e.code] || 400, { error: USER_ERROR[e.code] || e.message, code: e.code });
     throw e;
   };
@@ -135,6 +137,23 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
         });
         json(res, 202, { job });
       } catch (e) { failEnqueue(res, e); }
+    },
+
+    // The photo features (photos.js): answered at once rather than queued, and nothing is kept.
+    // Which of the two this server can do, and which AI service a photo would go to.
+    'GET /api/coach/photos': async (req, res) => {
+      const user = guard(req, res); if (!user) return;
+      json(res, 200, photos.abilities(user.id));
+    },
+    'POST /api/coach/scan-machine': async (req, res) => {
+      const user = guard(req, res); if (!user) return;
+      const body = await readBody(req);
+      try { json(res, 200, await photos.scanMachine(user.id, body)); } catch (e) { failEnqueue(res, e); }
+    },
+    'POST /api/coach/future-picture': async (req, res) => {
+      const user = guard(req, res); if (!user) return;
+      const body = await readBody(req);
+      try { json(res, 200, await photos.futurePicture(user.id, body)); } catch (e) { failEnqueue(res, e); }
     },
 
     // "Ask the Coach" on an exercise mid-workout (the `adapt` job): up to six changes to the

@@ -4248,6 +4248,131 @@ paths:
         '429': { $ref: '#/components/responses/CoachRefused' }
         '503': { $ref: '#/components/responses/CoachOff' }
 
+  /api/coach/photos:
+    get:
+      tags: [coach]
+      operationId: getCoachPhotos
+      summary: What the photo features can do on this server
+      description: >-
+        Whether a machine can be scanned and whether a "Future me" picture can be made, and which
+        AI service each would send a photo to, so the app can name it before it asks. Null when
+        no stored API key can do it.
+      responses:
+        '200':
+          description: The provider for each feature, or null.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  scan: { $ref: '#/components/schemas/PhotoProvider' }
+                  picture: { $ref: '#/components/schemas/PhotoProvider' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { $ref: '#/components/responses/CoachOff' }
+
+  /api/coach/scan-machine:
+    post:
+      tags: [coach]
+      operationId: postCoachScanMachine
+      summary: Recognise gym equipment in a photo
+      description: |
+        Sends one to three photos to the AI service and answers with what is on them, in the
+        exercise catalogue's own words. The app builds the workout from that. Not queued; the
+        photos are not stored. Counts toward the Coach's daily limits.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [agreed, photos]
+              properties:
+                agreed: { type: boolean, description: The go-ahead for sending these photos. Must be true. }
+                photos:
+                  type: array
+                  minItems: 1
+                  maxItems: 3
+                  items: { $ref: '#/components/schemas/PhotoData' }
+      responses:
+        '200':
+          description: What was recognised. Empty when there is no equipment in the photos.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name: { type: string }
+                        equipment: { type: string }
+                        muscles: { type: array, items: { type: string } }
+                        searches: { type: array, items: { type: string } }
+                        sure: { type: number, minimum: 0, maximum: 1 }
+        '400':
+          description: No usable photo (`code` is `invalid`).
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/CoachRefused' }
+        '409':
+          description: No stored key can look at photos (`unsupported`), or one is already running (`busy`).
+        '429': { $ref: '#/components/responses/CoachRefused' }
+        '502':
+          description: The AI service failed (`provider`) or took too long (`timeout`).
+        '503': { $ref: '#/components/responses/CoachOff' }
+
+  /api/coach/future-picture:
+    post:
+      tags: [coach]
+      operationId: postCoachFuturePicture
+      summary: Picture the change training could make
+      description: |
+        Sends a photo of the signed-in adult to an image service (OpenAI or Google Gemini) and
+        answers with an edited copy. The wording is the server's own, built from the numbers here,
+        which are held to what is plausible in the time. Neither photo is stored. Counts toward the
+        Coach's daily limits.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [agreed, myself, photo, age, heightCm, weightKg, months]
+              properties:
+                agreed: { type: boolean, description: The go-ahead for sending this photo. Must be true. }
+                myself: { type: boolean, description: The photo is of the person asking. Must be true. }
+                photo: { $ref: '#/components/schemas/PhotoData' }
+                age: { type: integer, minimum: 18 }
+                heightCm: { type: number }
+                weightKg: { type: number }
+                months: { type: integer, minimum: 1, maximum: 24 }
+                fatKg: { type: number, description: Change in body fat, negative for less. }
+                muscleKg: { type: number, description: Change in muscle. }
+      responses:
+        '200':
+          description: The picture.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  image: { $ref: '#/components/schemas/PhotoData' }
+                  months: { type: integer }
+        '400':
+          description: A missing number or no usable photo (`code` is `invalid`).
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: No go-ahead (`consent`), or under 18 (`age`).
+        '409':
+          description: No OpenAI or Gemini key is stored (`unsupported`), or one is already running (`busy`).
+        '422':
+          description: The AI service declined the photo (`declined`).
+        '429': { $ref: '#/components/responses/CoachRefused' }
+        '502':
+          description: The AI service failed (`provider`) or took too long (`timeout`).
+        '503': { $ref: '#/components/responses/CoachOff' }
+
   /api/coach/debrief:
     post:
       tags: [coach]
@@ -6218,6 +6343,20 @@ components:
           example: { error: "that code is wrong, used or expired", code: "link-invalid" }
 
   schemas:
+    PhotoData:
+      type: object
+      required: [data]
+      properties:
+        mime: { type: string, enum: [image/jpeg, image/png, image/webp] }
+        data: { type: string, description: The file in base64, without a data URL prefix. }
+    PhotoProvider:
+      oneOf:
+        - type: object
+          properties:
+            provider: { type: string }
+            name: { type: string }
+            host: { oneOf: [{ type: string }, { type: 'null' }] }
+        - type: 'null'
     IntegrationEvent:
       type: string
       enum: [workout.started, workout.finished, workout.pr, weighin.logged]
